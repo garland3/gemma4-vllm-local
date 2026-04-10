@@ -1,0 +1,27 @@
+[Unit]
+Description=Gemma 4 on vLLM (local OpenAI-compatible server)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Edit these paths for your install.
+Environment=GEMMA4_VENV=%h/vllm-env
+Environment=HF_HOME=%h/.cache/huggingface
+Environment=HF_HUB_DISABLE_XET=1
+Environment=GEMMA4_MODEL=google/gemma-4-E4B-it
+Environment=GEMMA4_PORT=8001
+Environment=GEMMA4_MAX_LEN=8192
+Environment=GEMMA4_GPU_UTIL=0.90
+
+WorkingDirectory=%h/git/gemma4-vllm-local
+ExecStart=/bin/bash %h/git/gemma4-vllm-local/scripts/serve.sh
+
+Restart=on-failure
+RestartSec=10
+
+# Give it time to download weights on first run and to load the model.
+TimeoutStartSec=1800
+
+[Install]
+WantedBy=default.target
